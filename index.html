@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPod Natalino</title>
+<style>
+:root{
+  --body-1:#467559; --body-2:#1d5734; --body-3:#11341f;
+  --gold-1:#e0525b; --gold-2:#b3202a; --gold-3:#7f141c;
+  --wave:#b3202a; --blue:#3d80df;
+  --font:'Helvetica Neue',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;
+  background:#f0f0f0;font-family:var(--font);overflow:hidden}
+
+/* ---------- Neve ---------- */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-10px;border-radius:50%;background:#c9d8e8;
+  box-shadow:0 0 2px rgba(80,110,140,.35);animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+
+/* ---------- Aparelho ---------- */
+#device{position:relative;z-index:1;transform:translateX(-9%);margin:2vh 0;width:80vw;max-width:620px;aspect-ratio:620/612;user-select:none;-webkit-user-select:none}
+#ipod{position:absolute;z-index:1;top:0;left:0;width:100%;aspect-ratio:620/290;border-radius:38px;
+  background:linear-gradient(160deg,var(--body-1) 0%,var(--body-2) 55%,var(--body-3) 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.25)}
+#ipod::after{content:"";position:absolute;top:4%;left:4%;width:92%;height:38%;border-radius:30px 30px 60% 60%/30px 30px 30% 30%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none;z-index:1}
+
+#bezel{position:absolute;z-index:2;top:11%;left:5%;width:50%;height:78%;background:#111;border-radius:8px;padding:3.2%;
+  box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#screen{width:100%;height:100%;background:#fff;border-radius:2px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:inset 0 0 10px rgba(0,0,0,.2);position:relative}
+
+#status-bar{height:22px;background:linear-gradient(to bottom,#f0f0f0,#b0b0b0);display:flex;justify-content:space-between;
+  align-items:center;padding:0 6px;border-bottom:1px solid #777;z-index:10}
+#status-left,#clock{font-size:11px;font-weight:700;color:#222;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#status-right{display:flex;align-items:center;gap:6px}
+.play-icon{color:var(--blue);font-size:10px;display:none}
+#main-display{flex:1;position:relative;background:#fff;overflow:hidden}
+
+.player-container{display:flex;flex-direction:column;height:100%;padding:12px 14px}
+.info-area{display:flex;align-items:center;flex:1;gap:12px;margin-bottom:6px}
+.album-art-wrapper{width:96px;height:96px;flex-shrink:0;-webkit-box-reflect:below 2px linear-gradient(transparent,transparent 70%,rgba(255,255,255,.4))}
+.album-art{width:100%;height:100%;object-fit:cover;border:1px solid #ccc;box-shadow:2px 4px 8px rgba(0,0,0,.3);background:#f4f4f4}
+@keyframes spin{to{transform:rotate(360deg)}}
+.album-art.spinning{border-radius:50%;animation:spin 3s linear infinite}
+.album-art.spinning.paused{animation-play-state:paused}
+.text-info{display:flex;flex-direction:column;justify-content:center;overflow:hidden;width:100%}
+.track-title{font-size:15px;font-weight:700;color:#000;margin-bottom:4px;line-height:1.2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.track-artist{font-size:13px;color:#555;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-tags{font-size:11px;color:#888;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+
+.wave-container{height:36px;display:flex;align-items:flex-end;justify-content:center;gap:3px;margin-top:auto;padding-bottom:5px;width:80%;align-self:center}
+.bar{width:6px;height:4px;background:var(--wave);border-radius:3px 3px 0 0;animation:bounce 1s infinite ease-in-out}
+@keyframes bounce{0%,100%{height:4px}50%{height:100%}}
+.bar:nth-child(1){animation-duration:.8s}.bar:nth-child(2){animation-duration:1.1s;animation-delay:.1s}
+.bar:nth-child(3){animation-duration:1.3s;animation-delay:.2s}.bar:nth-child(4){animation-duration:.9s;animation-delay:.3s}
+.bar:nth-child(5){animation-duration:1.2s;animation-delay:.1s}.bar:nth-child(6){animation-duration:.7s;animation-delay:.4s}
+.bar:nth-child(7){animation-duration:1.4s;animation-delay:.2s}.bar:nth-child(8){animation-duration:1s}
+.bar:nth-child(9){animation-duration:.8s;animation-delay:.3s}.bar:nth-child(10){animation-duration:1.1s;animation-delay:.1s}
+.bar:nth-child(11){animation-duration:.9s;animation-delay:.2s}.bar:nth-child(12){animation-duration:1.2s;animation-delay:.3s}
+.wave-container.paused .bar{animation-play-state:paused;height:4px!important}
+
+/* Cover Flow */
+.coverflow-container{perspective:600px;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100%}
+.cover-track{position:absolute;height:110px;width:100%;transform-style:preserve-3d;display:flex;justify-content:center;align-items:center;margin-top:-30px}
+.cover-item{position:absolute;width:90px;height:90px;transition:all .3s ease-out;background:#333;border:1px solid #ccc;overflow:hidden;
+  -webkit-box-reflect:below 2px linear-gradient(transparent,transparent 60%,rgba(255,255,255,.4))}
+.cover-img{width:100%;height:100%;object-fit:cover;background:#eee}
+.cover-info{position:absolute;bottom:12px;width:100%;text-align:center;padding:0 12px;z-index:20}
+.cf-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-sub{font-size:11px;color:#555;margin-top:2px}
+
+#loading-overlay{position:absolute;inset:0;background:rgba(255,255,255,.95);display:flex;justify-content:center;align-items:center;z-index:50;font-size:14px;color:#555}
+
+/* Roda de controle */
+#wheel{position:absolute;z-index:2;top:50%;right:6%;transform:translateY(-50%);width:34%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#ffffff 0%,#f1f1f1 60%,#dcdcdc 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.3)}
+.btn{position:absolute;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#b3202a;font-weight:600}
+#btn-menu{top:0;left:30%;width:40%;height:28%;font-size:clamp(9px,2.2vw,14px);letter-spacing:1px;padding-top:4%}
+#btn-prev{top:30%;left:0;width:28%;height:40%;font-size:clamp(12px,3vw,20px)}
+#btn-next{top:30%;right:0;width:28%;height:40%;font-size:clamp(12px,3vw,20px)}
+#btn-bottom{bottom:0;left:30%;width:40%;height:28%;font-size:clamp(9px,2.2vw,14px)}
+#btn-center{top:33%;left:33%;width:34%;height:34%;border-radius:50%;
+  background:radial-gradient(circle at 40% 30%,var(--gold-1) 0%,var(--gold-2) 55%,var(--gold-3) 100%);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.8),inset 0 -2px 4px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.3)}
+.btn:active{opacity:.7}
+#btn-prev svg,#btn-next svg{width:36%}#btn-bottom svg{width:46%!important}
+
+/* Cordinha de celular (coordenadas do design: iPod 620x290) */
+#strap{position:absolute;left:0;top:0;width:960px;height:720px;transform-origin:0 0;pointer-events:none;z-index:0}
+#strap svg.cord{position:absolute;left:0;top:0}
+.bd{position:absolute;display:flex;align-items:center;justify-content:center}
+.pony{width:10px;height:13px;border-radius:42%/36%;box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(0,0,0,.25),0 1.5px 2px rgba(0,0,0,.35)}
+.pony.red{background:linear-gradient(#ff8a80,#d32f2f 38%,#d32f2f 62%,#8e1111)}
+.pony.green{background:linear-gradient(#8ee08f,#2e8b3e 38%,#2e8b3e 62%,#14501f)}
+.pearl{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 14%,#f6f3ee 30%,#ddd6cc 70%,#b9b0a4);box-shadow:0 1.5px 2px rgba(0,0,0,.3)}
+.spacer{width:5px;height:10px;border-radius:2px;background:linear-gradient(#fff4c9,#e7bd45 35%,#b98a1e 70%,#7c5a10);box-shadow:0 1px 1.5px rgba(0,0,0,.35)}
+.letter{width:17px;height:17px;border-radius:4px;background:linear-gradient(145deg,#fff,#f4f4f4 55%,#d9d9d9);box-shadow:inset -1px -2px 2px rgba(0,0,0,.12),inset 1px 1px 1px rgba(255,255,255,.9),0 1.5px 2.5px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:700 11px Arial,sans-serif;color:#151515}
+.cap{width:6px;height:8px;border-radius:1.5px;background:linear-gradient(#e9e9e9,#9a9a9a 55%,#5d5d5d)}
+.glass{width:17px;height:12px;border-radius:40% 60% 60% 40%/50%;animation:glow 1.8s ease-in-out infinite}
+.glass.b2{animation-delay:.9s}
+.charm svg{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.35))}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.glass,.flake,.bar{animation:none}}
+
+@media (max-width:768px){
+  #device{width:82vw}
+  #ipod{border-radius:24px}
+  #status-bar{height:18px;padding:0 4px}
+  #status-left,#clock{font-size:9px}
+  .player-container{padding:6px 8px}
+  .info-area{gap:7px}
+  .album-art-wrapper{width:60px;height:60px}
+  .track-title{font-size:11px}.track-artist{font-size:10px}.track-tags{font-size:8px}
+  .wave-container{height:22px}.bar{width:4px}
+  .cover-item{width:56px;height:56px}
+  .cf-title{font-size:10px}.cf-sub{font-size:8px}
+  #loading-overlay{font-size:11px}
+}
+@media (max-width:480px){
+  #device{width:82vw}
+  #ipod{border-radius:18px}
+  .album-art-wrapper{width:46px;height:46px}
+  .track-title{font-size:10px}.track-artist{font-size:9px}.track-tags{font-size:7px}
+  .wave-container{height:18px;gap:2px}.bar{width:3px}
+}
+</style>
+</head>
+<body>
+
+<div id="snow"></div>
+
+<div id="device">
+  <div id="ipod">
+    <div id="bezel">
+      <div id="screen">
+        <div id="status-bar">
+          <div id="status-left">Loading...</div>
+          <div id="status-right"><span id="play-indicator" class="play-icon">►</span><span id="clock">12:00</span></div>
+        </div>
+        <div id="main-display"></div>
+        <div id="loading-overlay">Powering On...</div>
+      </div>
+    </div>
+
+    <div id="wheel">
+      <div class="btn" id="btn-menu" title="Menu">MENU</div>
+      <div class="btn" id="btn-prev" title="Anterior"><svg viewBox="0 0 20 12" aria-hidden="true"><rect width="2" height="12" fill="#b3202a"/><path d="M11 0 2 6l9 6zm9 0-9 6 9 6z" fill="#b3202a"/></svg></div>
+      <div class="btn" id="btn-next" title="Próxima"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="m0 0 9 6-9 6zm9 0 9 6-9 6z" fill="#b3202a"/><rect x="18" width="2" height="12" fill="#b3202a"/></svg></div>
+      <div class="btn" id="btn-bottom" title="Play/Pause"><svg viewBox="0 0 26 12" aria-hidden="true" style="width:13%"><path d="m0 0 10 6-10 6z" fill="#b3202a"/><rect x="15" width="3.5" height="12" fill="#b3202a"/><rect x="21.5" width="3.5" height="12" fill="#b3202a"/></svg></div>
+      <div class="btn" id="btn-center" title="Selecionar/Play"></div>
+    </div>
+  </div>
+
+  <div id="strap"></div>
+</div>
+
+<script>
+/* ---------- Decoração (leve: gerada uma vez) ---------- */
+(function(){
+  // Neve
+  const snow=document.getElementById('snow'); let h='';
+  for(let i=0;i<35;i++){
+    const s=(Math.random()*4+3).toFixed(1);
+    h+=`<span class="flake" style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;`+
+       `animation-duration:${(Math.random()*8+7).toFixed(1)}s;animation-delay:-${(Math.random()*15).toFixed(1)}s;`+
+       `--dx:${(Math.random()*60-30).toFixed(0)}px;opacity:${(Math.random()*.5+.5).toFixed(2)}"></span>`;
+  }
+  snow.innerHTML=h;
+
+  // Cordinha de celular: mesmo desenho do design (coordenadas 960x720, iPod em 170,90)
+  const WORD='FELIZ NATAL';
+  const ICONS={"star": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.35))\"><defs><radialGradient id=\"gS\" cx=\"35%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#fff6c2\"></stop><stop offset=\".45\" stop-color=\"#f2c230\"></stop><stop offset=\"1\" stop-color=\"#9c6b10\"></stop></radialGradient></defs><path d=\"M12 1.8l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 16.9l-6.2 3.6 1.6-6.9L2.1 8.9l7-.7z\" fill=\"url(#gS)\" stroke=\"#7d540a\" stroke-width=\".6\"></path><ellipse cx=\"9.6\" cy=\"7.6\" rx=\"1.6\" ry=\".9\" fill=\"#fff\" opacity=\".75\"></ellipse></svg>", "tree": "<svg width=\"26\" height=\"28\" viewBox=\"0 0 24 26\" aria-hidden=\"true\" style=\"filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.35))\"><defs><linearGradient id=\"gT\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6fd07d\"></stop><stop offset=\".5\" stop-color=\"#2f8f45\"></stop><stop offset=\"1\" stop-color=\"#16562a\"></stop></linearGradient></defs><rect x=\"10.4\" y=\"19\" width=\"3.2\" height=\"4.5\" rx=\".8\" fill=\"#7a4a24\"></rect><path d=\"M12 2.5 L18.5 11 H15.8 L20.5 19.5 H3.5 L8.2 11 H5.5 Z\" fill=\"url(#gT)\" stroke=\"#0f3d1e\" stroke-width=\".6\" stroke-linejoin=\"round\"></path><circle cx=\"9.5\" cy=\"15.5\" r=\"1.1\" fill=\"#e53935\"></circle><circle cx=\"14.5\" cy=\"13\" r=\"1.1\" fill=\"#f2c230\"></circle><circle cx=\"15.5\" cy=\"17.4\" r=\"1.1\" fill=\"#fafafa\"></circle><path d=\"M12 .6l.8 1.6 1.7.2-1.3 1.1.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.1 1.7-.2z\" fill=\"#f2c230\"></path><path d=\"M9 9 L11.6 5.5\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\"1\" stroke-linecap=\"round\"></path></svg>", "santa": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.35))\"><defs><radialGradient id=\"gF\" cx=\"40%\" cy=\"35%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#ffe9d8\"></stop><stop offset=\"1\" stop-color=\"#e0a27c\"></stop></radialGradient><linearGradient id=\"gH\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff5a52\"></stop><stop offset=\"1\" stop-color=\"#9e1515\"></stop></linearGradient></defs><circle cx=\"12\" cy=\"13.5\" r=\"6\" fill=\"url(#gF)\"></circle><path d=\"M5.8 13.8 Q7 22.8 12 22.8 Q17 22.8 18.2 13.8 Q15.5 17 12 16.6 Q8.5 17 5.8 13.8Z\" fill=\"#fbfbfb\" stroke=\"#d6d6d6\" stroke-width=\".5\"></path><path d=\"M6 11 Q7.5 3 14.5 3.6 Q18.2 4.4 19.6 8.6 L18 11 Z\" fill=\"url(#gH)\"></path><rect x=\"5.2\" y=\"9.8\" width=\"13.6\" height=\"3\" rx=\"1.5\" fill=\"#fbfbfb\" stroke=\"#d6d6d6\" stroke-width=\".4\"></rect><circle cx=\"19.8\" cy=\"8.4\" r=\"1.9\" fill=\"#fbfbfb\" stroke=\"#d6d6d6\" stroke-width=\".4\"></circle><circle cx=\"10\" cy=\"14.2\" r=\".75\" fill=\"#2a1a12\"></circle><circle cx=\"14\" cy=\"14.2\" r=\".75\" fill=\"#2a1a12\"></circle><circle cx=\"12\" cy=\"15.8\" r=\"1\" fill=\"#e2806e\"></circle><ellipse cx=\"9\" cy=\"5.6\" rx=\"1.4\" ry=\".7\" fill=\"#fff\" opacity=\".45\"></ellipse></svg>", "snowman": "<svg width=\"24\" height=\"30\" viewBox=\"0 0 20 26\" aria-hidden=\"true\" style=\"filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.35))\"><defs><radialGradient id=\"gW\" cx=\"35%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#ffffff\"></stop><stop offset=\".6\" stop-color=\"#eef2f6\"></stop><stop offset=\"1\" stop-color=\"#b9c4cf\"></stop></radialGradient></defs><circle cx=\"10\" cy=\"18.5\" r=\"6.5\" fill=\"url(#gW)\"></circle><circle cx=\"10\" cy=\"8\" r=\"4.6\" fill=\"url(#gW)\"></circle><rect x=\"4.6\" y=\"11.2\" width=\"10.8\" height=\"2.4\" rx=\"1.2\" fill=\"#c62828\"></rect><rect x=\"12\" y=\"12\" width=\"2.4\" height=\"5\" rx=\"1\" fill=\"#c62828\"></rect><circle cx=\"8.4\" cy=\"7.2\" r=\".7\" fill=\"#222\"></circle><circle cx=\"11.6\" cy=\"7.2\" r=\".7\" fill=\"#222\"></circle><path d=\"M10 8.4 L13.8 9.3 L10 9.8Z\" fill=\"#f08a24\"></path><circle cx=\"10\" cy=\"17\" r=\".7\" fill=\"#222\"></circle><circle cx=\"10\" cy=\"20\" r=\".7\" fill=\"#222\"></circle><rect x=\"6.6\" y=\"1\" width=\"6.8\" height=\"3.6\" rx=\".8\" fill=\"#222\"></rect><rect x=\"5.2\" y=\"3.8\" width=\"9.6\" height=\"1.2\" rx=\".6\" fill=\"#222\"></rect></svg>", "gift": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.35))\"><defs><linearGradient id=\"gR\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff6b63\"></stop><stop offset=\"1\" stop-color=\"#a3161b\"></stop></linearGradient><linearGradient id=\"gG\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#fff0b0\"></stop><stop offset=\".5\" stop-color=\"#e2b33a\"></stop><stop offset=\"1\" stop-color=\"#a77a14\"></stop></linearGradient></defs><rect x=\"4\" y=\"10\" width=\"16\" height=\"11.5\" rx=\"1.5\" fill=\"url(#gR)\"></rect><rect x=\"3\" y=\"7.2\" width=\"18\" height=\"4\" rx=\"1\" fill=\"url(#gR)\" stroke=\"#7a1015\" stroke-width=\".4\"></rect><rect x=\"10.8\" y=\"7.2\" width=\"2.4\" height=\"14.3\" fill=\"url(#gG)\"></rect><ellipse cx=\"9\" cy=\"5.6\" rx=\"3.2\" ry=\"1.9\" fill=\"none\" stroke=\"url(#gG)\" stroke-width=\"1.6\" transform=\"rotate(-20 9 5.6)\"></ellipse><ellipse cx=\"15\" cy=\"5.6\" rx=\"3.2\" ry=\"1.9\" fill=\"none\" stroke=\"url(#gG)\" stroke-width=\"1.6\" transform=\"rotate(20 15 5.6)\"></ellipse><circle cx=\"12\" cy=\"6.8\" r=\"1.4\" fill=\"#e2b33a\"></circle><rect x=\"5.5\" y=\"11.5\" width=\"3\" height=\"1\" rx=\".5\" fill=\"#fff\" opacity=\".45\"></rect></svg>", "bell": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.35))\"><defs><radialGradient id=\"gB\" cx=\"35%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#fff3bd\"></stop><stop offset=\".45\" stop-color=\"#e9b733\"></stop><stop offset=\"1\" stop-color=\"#8f620c\"></stop></radialGradient></defs><path d=\"M12 4.5 C7.6 4.5 6.6 8.2 6.6 11.6 C6.6 14.4 5.2 16.4 3.6 17.8 H20.4 C18.8 16.4 17.4 14.4 17.4 11.6 C17.4 8.2 16.4 4.5 12 4.5Z\" fill=\"url(#gB)\" stroke=\"#7a5309\" stroke-width=\".5\"></path><circle cx=\"12\" cy=\"19.6\" r=\"1.8\" fill=\"#b8861c\"></circle><ellipse cx=\"9.5\" cy=\"2.8\" rx=\"2.6\" ry=\"1.2\" fill=\"#2e7d32\" transform=\"rotate(-25 9.5 2.8)\"></ellipse><ellipse cx=\"14.5\" cy=\"2.8\" rx=\"2.6\" ry=\"1.2\" fill=\"#2e7d32\" transform=\"rotate(25 14.5 2.8)\"></ellipse><circle cx=\"12\" cy=\"3.6\" r=\"1.2\" fill=\"#d32f2f\"></circle><path d=\"M9 9 Q9.2 7.2 10.8 6.6\" stroke=\"#fff\" stroke-width=\"1\" fill=\"none\" opacity=\".7\" stroke-linecap=\"round\"></path></svg>"};
+  const segs=[[[290,372],[262,640],[660,730],[820,590]],[[820,590],[905,515],[850,470],[770,468]],[[770,468],[590,462],[390,452],[290,372]]];
+  const pts=[]; let len=0, prev=null;
+  for(const sg of segs) for(let i=0;i<=240;i++){
+    const t=i/240,u=1-t;
+    const x=u*u*u*sg[0][0]+3*u*u*t*sg[1][0]+3*u*t*t*sg[2][0]+t*t*t*sg[3][0];
+    const y=u*u*u*sg[0][1]+3*u*u*t*sg[1][1]+3*u*t*t*sg[2][1]+t*t*t*sg[3][1];
+    if(prev) len+=Math.hypot(x-prev[0],y-prev[1]); pts.push([x,y,len]); prev=[x,y];
+  }
+  let k=0;
+  const at=dd=>{while(k<pts.length-2&&pts[k+1][2]<dd)k++;const a=pts[k],b=pts[k+1],t=(dd-a[2])/((b[2]-a[2])||1);
+    return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,ang:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}};
+  const bulbs=[['#ffd0cc','#e53935','#8e1414'],['#fff6c4','#fbc02d','#9a6b00'],['#c8f5c8','#43a047','#185a1c'],['#cfe4ff','#1e88e5','#0b4a8a'],['#ffd9b0','#fb8c00','#9a4f00'],['#ffd0e2','#e91e63','#8a0f3a']];
+  const specials=['bulb','santa','bulb','WORD','bulb','tree','bulb','snowman','bulb','gift','bulb','star','bulb','bell'];
+  const seq=[]; let si=0,bi=0,used=false;
+  for(let r=0;r<60;r++){
+    seq.push({t:'pony red',w:10},{t:'pearl',w:11},{t:'pony green',w:10},{t:'spacer',w:6});
+    let sp=specials[si++%specials.length];
+    if(sp==='WORD'){ if(used) sp='tree'; else {used=true; for(const ch of WORD) seq.push(ch===' '?{t:'spacer',w:9}:{t:'letter',ch,w:18}); seq.push({t:'spacer',w:6}); continue;} }
+    seq.push(sp==='bulb'?{t:'bulb',c:bulbs[bi++%6],w:25}:{t:'charm',ic:sp,w:sp==='snowman'?26:28});
+    seq.push({t:'spacer',w:6});
+  }
+  const S=1.4; let dd=24,n=0,g='';
+  for(const it of seq){
+    const W=it.w*S; if(dd+W>len-24)break;
+    const p=at(dd+W/2); let ang=p.ang;
+    if(it.t==='letter'&&(ang>90||ang<-90))ang+=180;
+    if(it.t==='charm')ang=0;
+    let inner;
+    if(it.t==='letter') inner=`<div class="letter">${it.ch}</div>`;
+    else if(it.t==='bulb'){const c=it.c; inner=`<div style="display:flex;align-items:center"><div class="cap"></div><div class="glass${n++%2?' b2':''}" style="background:radial-gradient(circle at 42% 32%,rgba(255,255,255,.95) 0 12%,${c[0]} 26%,${c[1]} 62%,${c[2]});box-shadow:0 0 9px 2px ${c[1]}99,inset -2px -2px 3px rgba(0,0,0,.2)"></div></div>`;}
+    else if(it.t==='charm') inner=`<div class="charm">${ICONS[it.ic]}</div>`;
+    else inner=`<div class="${it.t}"></div>`;
+    g+=`<div class="bd" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;transform:translate(-50%,-50%) rotate(${ang.toFixed(1)}deg) scale(${S})">${inner}</div>`;
+    dd+=W;
+  }
+  const cordD=segs.map((sg,i)=>(i?'':`M${sg[0]} `)+`C${sg[1]} ${sg[2]} ${sg[3]}`).join(' ');
+  const strap=document.getElementById('strap');
+  strap.innerHTML=`<svg class="cord" width="960" height="720" aria-hidden="true"><path d="${cordD}" fill="none" stroke="#5e1414" stroke-width="3" stroke-linecap="round"/><path d="${cordD}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width=".8"/></svg>`+g;
+  // Encaixa a cordinha no tamanho atual do iPod
+  const ipod=document.getElementById('ipod');
+  const fit=()=>{const kk=ipod.offsetWidth/620; strap.style.transform=`scale(${kk}) translate(-170px,-90px)`;};
+  fit(); addEventListener('resize',fit);
+})();
+
+/* ---------- Player (mesma lógica e mesmas estações do original) ---------- */
+const state={stations:[],currentStationIndex:0,isPlaying:false,isLoading:false,view:'player',menuSelectionIndex:0};
+const audio=new Audio();
+const API_URL='https://de1.api.radio-browser.info/json/stations/search?limit=40&tag=pop&order=clickcount&reverse=true&hidebroken=true';
+const mainDisplay=document.getElementById('main-display');
+const statusLeft=document.getElementById('status-left');
+const playIndicator=document.getElementById('play-indicator');
+const loadingOverlay=document.getElementById('loading-overlay');
+const clockElement=document.getElementById('clock');
+// Disco genérico em SVG embutido (sem baixar imagem extra)
+const PLACEHOLDER_IMG_SRC='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#1b1b1b"/><circle cx="50" cy="50" r="38" fill="none" stroke="#333" stroke-width="2"/><circle cx="50" cy="50" r="28" fill="none" stroke="#333" stroke-width="2"/><circle cx="50" cy="50" r="16" fill="#c62828"/><circle cx="50" cy="50" r="3" fill="#fff"/></svg>');
+
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function updateClock(){clockElement.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+setInterval(updateClock,1000);updateClock();
+
+async function init(){
+  try{
+    const data=await (await fetch(API_URL)).json();
+    state.stations=data.map(s=>({...s,freq:extractFrequency(s)||'Stream'})).filter(s=>s.name);
+    loadingOverlay.style.display='none';
+    if(state.stations.length){render();statusLeft.innerText='Paused';const s=state.stations[0];audio.src=s.url_resolved||s.url;}
+    else loadingOverlay.innerText='No Stations Found';
+  }catch(e){loadingOverlay.innerText='Connection Failed';console.error(e);}
+}
+function extractFrequency(s){const m=(s.name+' '+s.tags).match(/(\d{2,4}(\.\d)?)\s*(FM|MHZ)/i);return m?m[0].toUpperCase():null}
+
+function refresh(){updateStatusText();updateWave();updatePlayIcon();updateSpin();}
+audio.addEventListener('loadstart',()=>{state.isLoading=true;refresh()});
+audio.addEventListener('waiting',()=>{state.isLoading=true;refresh()});
+audio.addEventListener('playing',()=>{state.isLoading=false;state.isPlaying=true;refresh()});
+audio.addEventListener('pause',()=>{state.isPlaying=false;refresh()});
+
+function updateStatusText(){if(state.view!=='player')return;statusLeft.innerText=state.isLoading?'Loading...':state.isPlaying?'Streaming':'Paused'}
+function updateWave(){const w=document.querySelector('.wave-container');if(w)w.classList.toggle('paused',!(state.isPlaying&&!state.isLoading))}
+function updateSpin(){const i=document.querySelector('.album-art.spinning');if(i)i.classList.toggle('paused',!(state.isPlaying&&!state.isLoading))}
+function updatePlayIcon(){playIndicator.style.display=(state.isPlaying&&!state.isLoading)?'block':'none'}
+
+function loadStation(index){
+  const n=state.stations.length; index=(index+n)%n;
+  state.currentStationIndex=index; const s=state.stations[index];
+  state.isLoading=true;state.isPlaying=true;updateStatusText();
+  if(state.view==='player')renderPlayer();else updateSpin();
+  audio.src=s.url_resolved||s.url;
+  audio.play().catch(()=>{state.isPlaying=false;state.isLoading=false;refresh()});
+}
+function togglePlay(){
+  if(!state.stations.length)return;
+  if(state.isPlaying&&!state.isLoading)audio.pause();
+  else audio.play().catch(()=>loadStation(state.currentStationIndex));
+}
+function handleMenu(){
+  if(!state.stations.length)return;
+  if(state.view==='player'){state.view='coverflow';state.menuSelectionIndex=state.currentStationIndex;statusLeft.innerText='Cover Flow';}
+  else{state.view='player';updateStatusText();}
+  render();
+}
+function handleCenter(){
+  if(state.view==='coverflow'){state.view='player';loadStation(state.menuSelectionIndex);render();}
+  else togglePlay();
+}
+function step(d){
+  if(!state.stations.length)return;
+  if(state.view==='coverflow'){state.menuSelectionIndex=(state.menuSelectionIndex+d+state.stations.length)%state.stations.length;updateCoverflow();}
+  else loadStation(state.currentStationIndex+d);
+}
+
+function render(){state.view==='coverflow'?renderCoverflow():renderPlayer()}
+function renderPlayer(){
+  const s=state.stations[state.currentStationIndex]; if(!s)return;
+  const img=s.favicon
+    ?`<img src="${esc(s.favicon)}" class="album-art" onerror="handleImgError(this)">`
+    :`<img src="${PLACEHOLDER_IMG_SRC}" class="album-art spinning paused">`;
+  mainDisplay.innerHTML=`
+    <div class="player-container">
+      <div class="info-area">
+        <div class="album-art-wrapper">${img}</div>
+        <div class="text-info">
+          <div class="track-title">${esc(s.name)}</div>
+          <div class="track-artist">${esc(s.country||'International')}</div>
+          <div class="track-tags">${esc(s.tags||'Radio')}</div>
+        </div>
+      </div>
+      <div class="wave-container paused">${'<div class="bar"></div>'.repeat(12)}</div>
+    </div>`;
+  refresh();
+}
+window.handleImgError=function(img){
+  img.onerror=null;img.src=PLACEHOLDER_IMG_SRC;img.classList.add('spinning');
+  img.classList.toggle('paused',!(state.isPlaying&&!state.isLoading));
+};
+function renderCoverflow(){
+  mainDisplay.innerHTML=`<div class="coverflow-container"><div class="cover-track" id="cf-track"></div></div>
+    <div class="cover-info"><div class="cf-title" id="cf-title"></div><div class="cf-sub" id="cf-sub"></div></div>`;
+  updateCoverflow();
+}
+function updateCoverflow(){
+  if(state.view!=='coverflow')return;
+  const track=document.getElementById('cf-track'); if(!track)return;
+  const sel=state.menuSelectionIndex, s=state.stations[sel];
+  document.getElementById('cf-title').innerText=s.name;
+  document.getElementById('cf-sub').innerText=s.country||s.freq;
+  const step=window.innerWidth<=768?45:65; let html='';
+  for(let i=0;i<state.stations.length;i++){
+    const d=i-sel; if(Math.abs(d)>2)continue;
+    const t=d===0?'translateX(0)':`translateX(${d*step}px) translateZ(-100px) rotateY(${d<0?60:-60}deg)`;
+    const u=state.stations[i].favicon;
+    const im=u?`<img src="${esc(u)}" class="cover-img" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG_SRC}'">`:`<img src="${PLACEHOLDER_IMG_SRC}" class="cover-img">`;
+    html+=`<div class="cover-item" style="transform:${t};z-index:${100-Math.abs(d)};filter:brightness(${d?0.6:1})">${im}</div>`;
+  }
+  track.innerHTML=html;
+}
+
+document.getElementById('btn-menu').onclick=handleMenu;
+document.getElementById('btn-center').onclick=handleCenter;
+document.getElementById('btn-next').onclick=()=>step(1);
+document.getElementById('btn-prev').onclick=()=>step(-1);
+document.getElementById('btn-bottom').onclick=togglePlay;
+
+init();
+</script>
+</body>
+</html>
