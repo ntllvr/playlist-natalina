@@ -218,17 +218,24 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 /* ---------- Playlist (YouTube Music) ----------
    Para trocar as músicas, edite só esta lista. O "id" é o código depois de
    "watch?v=" no link da música no YouTube Music. */
-const ALBUM="Don't Waste Your Wishes";
-// Capa oficial do álbum (Wikipédia, encontrada pelo Google Imagens)
-const COVER='https://upload.wikimedia.org/wikipedia/en/b/b2/Don%27tWasteYourWishes.jpg';
+// Capas oficiais: Wikipédia (via Google Imagens) e, quando não há página na Wikipédia, Apple Music
+const WIKI='https://upload.wikimedia.org/wikipedia/en/';
+const APPLE='https://is1-ssl.mzstatic.com/image/thumb/';
 const PLAYLIST=[
-  {id:'A-0ZmlHTH-w', title:"Don't Shoot Me Santa",  artist:'The Killers', extra:'part. Ryan Pardey'},
-  {id:'VvDQfHolDXc', title:'I Feel It In My Bones',  artist:'The Killers', extra:'part. Ryan Pardey'},
-  {id:'RqZxJK0JN54', title:'Joel The Lump Of Coal', artist:'The Killers', extra:'part. Jimmy Kimmel'}
+  {id:'A-0ZmlHTH-w', title:"Don't Shoot Me Santa",    artist:'The Killers',   album:"Don't Waste Your Wishes", cover:WIKI+'b/b2/Don%27tWasteYourWishes.jpg'},
+  {id:'mN3rDTAdM2o', title:'Christmas Tree Farm',      artist:'Taylor Swift',  album:'Christmas Tree Farm',     cover:WIKI+'e/e6/Taylor_Swift_-_Christmas_Tree_Farm.png'},
+  {id:'L6GUtoFQk40', title:'I Love Christmas',         artist:'Tegan and Sara',album:'I Love Christmas',        cover:APPLE+'Music211/v4/94/95/30/949530b1-a57b-253f-6168-ffffb31612fd/823375551348_Cover.jpg/600x600bb.jpg'},
+  {id:'cYF0qU5WSew', title:'Mushaboom',                artist:'Feist',         album:'Let It Die',              cover:WIKI+'b/ba/Feist_Let_It_Die_UK.jpg'},
+  {id:'4SBhPYhI-XA', title:'So Much Wine',             artist:'Phoebe Bridgers',album:'So Much Wine',           cover:APPLE+'Music122/v4/dd/1c/b8/dd1cb88f-f117-d707-b11f-fabe5acc39e4/36890.jpg/600x600bb.jpg'},
+  {id:'hYz_y1XQV0A', title:'Wonderful Christmastime',  artist:'The Shins',     album:'Holidays Rule',           cover:WIKI+'b/bc/Holidays_Rule_Album_Cover.png'},
+  {id:'0h5MQIxutNU', title:'Glory of the Snow',        artist:'Clairo',        album:'Charm',                   cover:WIKI+'d/dc/Clairo_-_Charm.png'},
+  {id:'ltIozO0pBms', title:'Blood Bank',               artist:'Bon Iver',      album:'Blood Bank',              cover:WIKI+'a/a5/BloodBank.png'},
+  {id:'6b8GF_uapjY', title:'Calico Christmas',         artist:'Lana Del Rey',  album:'Calico Christmas',        cover:APPLE+'Music221/v4/91/47/20/91472036-e6b2-eca3-d14d-3b7e9144e4e8/26UM1IM53521.rgb.jpg/600x600bb.jpg'},
+  {id:'05DMyR5ZLHA', title:'Have Yourself a Merry Little Christmas', artist:'Phoebe Bridgers', album:'If We Make It Through December', cover:APPLE+'Music114/v4/74/91/48/749148c3-249e-98f6-84bb-7b27fb9a77df/dj.fnmzmcuu.jpg/600x600bb.jpg'}
 ];
 
 /* ---------- Player ---------- */
-const state={tracks:PLAYLIST.map(t=>({...t,cover:t.cover||COVER})),current:0,isPlaying:false,isLoading:false,ready:false,view:'player',sel:0};
+const state={tracks:PLAYLIST.map(t=>({...t})),current:0,isPlaying:false,isLoading:false,ready:false,view:'player',sel:0};
 const mainDisplay=document.getElementById('main-display');
 const statusLeft=document.getElementById('status-left');
 const playIndicator=document.getElementById('play-indicator');
@@ -263,7 +270,7 @@ function showTrackInfo(){
   document.getElementById('art').style.backgroundImage=`url("${t.cover}")`;
   document.getElementById('t-title').textContent=t.title;
   document.getElementById('t-artist').textContent=t.artist;
-  document.getElementById('t-tags').textContent=`${state.current+1} de ${state.tracks.length} · ${ALBUM}${t.extra?' · '+t.extra:''}`;
+  document.getElementById('t-tags').textContent=`${state.current+1} de ${state.tracks.length} · ${t.album}`;
 }
 function updateStatusText(){if(state.view!=='player')return;statusLeft.innerText=state.isLoading?'Loading...':state.isPlaying?'Now Playing':'Paused'}
 function updateWave(){document.querySelector('.wave-container').classList.toggle('paused',!(state.isPlaying&&!state.isLoading))}
@@ -293,9 +300,10 @@ window.onYouTubeIframeAPIReady=function(){
 function pullInfo(){
   try{
     const d=player.getVideoData(), t=state.tracks[state.current];
-    if(d&&d.video_id===t.id){
+    // Só faixas oficiais do YouTube Music (canal "- Topic") trazem título/artista limpos
+    if(d&&d.video_id===t.id&&/\s-\sTopic$/.test(d.author||'')){
       if(d.title)t.title=d.title;
-      if(d.author)t.artist=d.author.replace(/\s*-\s*Topic$/,'');
+      t.artist=d.author.replace(/\s*-\s*Topic$/,'');
       showTrackInfo();
     }
   }catch(e){}
