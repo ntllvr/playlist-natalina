@@ -286,13 +286,18 @@ window.onYouTubeIframeAPIReady=function(){
       onReady(){state.ready=true;loadingOverlay.style.display='none';refresh();},
       onStateChange(e){
         const S=YT.PlayerState;
-        if(e.data===S.PLAYING){state.isPlaying=true;state.isLoading=false;pullInfo();}
+        if(e.data===S.PLAYING){state.isPlaying=true;state.isLoading=false;state.errors=0;pullInfo();}
         else if(e.data===S.BUFFERING){state.isLoading=true;}
         else if(e.data===S.PAUSED){state.isPlaying=false;state.isLoading=false;}
         else if(e.data===S.ENDED){loadTrack(state.current+1,true);return;}
         refresh();
       },
-      onError(){statusLeft.innerText='Indisponível';setTimeout(()=>loadTrack(state.current+1,true),1500);}
+      onError(){
+        // Faixa bloqueada no país/aparelho: pula para a próxima, sem ficar em loop se todas falharem
+        state.errors=(state.errors||0)+1; statusLeft.innerText='Indisponível';
+        if(state.errors<state.tracks.length) setTimeout(()=>loadTrack(state.current+1,state.isPlaying),1500);
+        else {state.isPlaying=false;state.isLoading=false;updateWave();updatePlayIcon();}
+      }
     }
   });
 };
