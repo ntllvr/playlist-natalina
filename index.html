@@ -70,8 +70,9 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 .wave-container.paused .bar{animation-play-state:paused;height:4px!important}
 
 /* Player do YouTube no lugar da capa (corta as faixas pretas do vídeo) */
-.yt-art{position:relative;overflow:hidden;background:#111 center/cover no-repeat;border:1px solid #ccc;box-shadow:2px 4px 8px rgba(0,0,0,.3)}
-.yt-art iframe{position:absolute;top:0;left:50%;height:100%;width:178%;transform:translateX(-50%);border:0;pointer-events:none}
+.yt-art{position:absolute;left:0;top:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
+.yt-art iframe{width:100%;height:100%;border:0;pointer-events:none}
+.text-info{padding:0 1cqw}
 #cf{position:absolute;inset:0;background:#fff;z-index:5}
 #cf[hidden]{display:none}
 
@@ -222,12 +223,12 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 const WIKI='https://upload.wikimedia.org/wikipedia/en/';
 const APPLE='https://is1-ssl.mzstatic.com/image/thumb/';
 const PLAYLIST=[
+  {id:'9w342GqnVWo', title:'Então É Metal',            artist:'Detonator',     album:'Natal Metalino',          cover:APPLE+'Music122/v4/96/3e/6f/963e6f82-34ef-7f90-f213-a4f1b140b36e/198015030881.jpg/600x600bb.jpg'},
   {id:'A-0ZmlHTH-w', title:"Don't Shoot Me Santa",    artist:'The Killers',   album:"Don't Waste Your Wishes", cover:WIKI+'b/b2/Don%27tWasteYourWishes.jpg'},
   {id:'mN3rDTAdM2o', title:'Christmas Tree Farm',      artist:'Taylor Swift',  album:'Christmas Tree Farm',     cover:WIKI+'e/e6/Taylor_Swift_-_Christmas_Tree_Farm.png'},
   {id:'L6GUtoFQk40', title:'I Love Christmas',         artist:'Tegan and Sara',album:'I Love Christmas',        cover:APPLE+'Music211/v4/94/95/30/949530b1-a57b-253f-6168-ffffb31612fd/823375551348_Cover.jpg/600x600bb.jpg'},
   {id:'cYF0qU5WSew', title:'Mushaboom',                artist:'Feist',         album:'Let It Die',              cover:WIKI+'b/ba/Feist_Let_It_Die_UK.jpg'},
   {id:'4SBhPYhI-XA', title:'So Much Wine',             artist:'Phoebe Bridgers',album:'So Much Wine',           cover:APPLE+'Music122/v4/dd/1c/b8/dd1cb88f-f117-d707-b11f-fabe5acc39e4/36890.jpg/600x600bb.jpg'},
-  {id:'hYz_y1XQV0A', title:'Wonderful Christmastime',  artist:'The Shins',     album:'Holidays Rule',           cover:WIKI+'b/bc/Holidays_Rule_Album_Cover.png'},
   {id:'0h5MQIxutNU', title:'Glory of the Snow',        artist:'Clairo',        album:'Charm',                   cover:WIKI+'d/dc/Clairo_-_Charm.png'},
   {id:'ltIozO0pBms', title:'Blood Bank',               artist:'Bon Iver',      album:'Blood Bank',              cover:WIKI+'a/a5/BloodBank.png'},
   {id:'6b8GF_uapjY', title:'Calico Christmas',         artist:'Lana Del Rey',  album:'Calico Christmas',        cover:APPLE+'Music221/v4/91/47/20/91472036-e6b2-eca3-d14d-3b7e9144e4e8/26UM1IM53521.rgb.jpg/600x600bb.jpg'},
@@ -251,7 +252,7 @@ setInterval(updateClock,1000);updateClock();
 mainDisplay.innerHTML=`
   <div class="player-container">
     <div class="info-area">
-      <div class="album-art-wrapper yt-art" id="art"><div id="yt"></div></div>
+      <div class="yt-art" id="art" aria-hidden="true"><div id="yt"></div></div>
       <div class="text-info">
         <div class="track-title" id="t-title"></div>
         <div class="track-artist" id="t-artist"></div>
@@ -267,7 +268,6 @@ mainDisplay.innerHTML=`
 
 function showTrackInfo(){
   const t=state.tracks[state.current];
-  document.getElementById('art').style.backgroundImage=`url("${t.cover}")`;
   document.getElementById('t-title').textContent=t.title;
   document.getElementById('t-artist').textContent=t.artist;
   document.getElementById('t-tags').textContent=`${state.current+1} de ${state.tracks.length} · ${t.album}`;
