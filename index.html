@@ -53,10 +53,10 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 .album-art.spinning{border-radius:50%;animation:spin 3s linear infinite}
 .album-art.spinning.paused{animation-play-state:paused}
 .text-info{display:flex;flex-direction:column;justify-content:center;overflow:hidden;width:100%}
-.track-title{font-size:max(9px,2.4cqw);font-weight:700;color:#000;margin-bottom:4px;line-height:1.2;
+.track-title{font-size:max(11px,3.3cqw);font-weight:700;color:#000;margin-bottom:4px;line-height:1.2;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.track-artist{font-size:max(8px,2.1cqw);color:#555;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track-tags{font-size:max(7px,1.8cqw);color:#767676;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.track-artist{font-size:max(9px,2.7cqw);color:#555;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-tags{font-size:max(8px,2.1cqw);color:#767676;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 
 .wave-container{height:5.8cqw;display:flex;align-items:flex-end;justify-content:center;gap:.5cqw;margin-top:auto;padding-bottom:.8cqw;width:80%;align-self:center}
 .bar{width:1cqw;height:4px;background:var(--wave);border-radius:3px 3px 0 0;animation:bounce 1s infinite ease-in-out}
@@ -72,7 +72,7 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 /* Player do YouTube no lugar da capa (corta as faixas pretas do vídeo) */
 .yt-art{position:absolute;left:0;top:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
 .yt-art iframe{width:100%;height:100%;border:0;pointer-events:none}
-.text-info{padding:0 1cqw}
+.text-info{padding:0 1.5cqw;gap:.4cqw}
 #cf{position:absolute;inset:0;background:#fff;z-index:5}
 #cf[hidden]{display:none}
 
@@ -289,13 +289,13 @@ window.onYouTubeIframeAPIReady=function(){
         if(e.data===S.PLAYING){state.isPlaying=true;state.isLoading=false;state.errors=0;pullInfo();}
         else if(e.data===S.BUFFERING){state.isLoading=true;}
         else if(e.data===S.PAUSED){state.isPlaying=false;state.isLoading=false;}
-        else if(e.data===S.ENDED){loadTrack(state.current+1,true);return;}
+        else if(e.data===S.ENDED){if(!state.advancing){state.advancing=true;loadTrack(state.current+1,true);}return;}
         refresh();
       },
       onError(){
         // Faixa bloqueada no país/aparelho: pula para a próxima, sem ficar em loop se todas falharem
         state.errors=(state.errors||0)+1; statusLeft.innerText='Indisponível';
-        if(state.errors<state.tracks.length) setTimeout(()=>loadTrack(state.current+1,state.isPlaying),1500);
+        if(state.errors<state.tracks.length) setTimeout(()=>loadTrack(state.current+1,state.wantPlay),1500);
         else {state.isPlaying=false;state.isLoading=false;updateWave();updatePlayIcon();}
       }
     }
@@ -320,14 +320,26 @@ setTimeout(()=>{if(!state.ready)loadingOverlay.innerText='Connection Failed'},15
 function loadTrack(i,autoplay){
   const n=state.tracks.length; state.current=(i+n)%n; showTrackInfo();
   if(!state.ready)return;
+  state.wantPlay=!!autoplay; state.advancing=false; lastT=0;
   if(autoplay){state.isLoading=true;state.isPlaying=true;player.loadVideoById(state.tracks[state.current].id);}
-  else player.cueVideoById(state.tracks[state.current].id);
+  else {state.isPlaying=false;state.isLoading=false;player.cueVideoById(state.tracks[state.current].id);}
   refresh();
 }
 function togglePlay(){
   if(!state.ready)return;
-  if(state.isPlaying&&!state.isLoading)player.pauseVideo(); else player.playVideo();
+  if(state.wantPlay){state.wantPlay=false;state.isPlaying=false;state.isLoading=false;player.pauseVideo();}
+  else {state.wantPlay=true;state.isPlaying=true;state.isLoading=true;state.advancing=false;player.playVideo();}
+  refresh();
 }
+/* Com o player escondido, o YouTube nem sempre avisa quando a música toca ou termina.
+   Por isso o iPod acompanha o tempo da música: se o tempo anda, está tocando; perto do fim, passa para a próxima. */
+let lastT=0;
+setInterval(()=>{
+  if(!state.ready||!player||!player.getCurrentTime)return;
+  const t=player.getCurrentTime()||0, d=player.getDuration()||0, moving=t>lastT+0.2; lastT=t;
+  if(state.wantPlay&&moving&&(state.isLoading||!state.isPlaying)){state.isPlaying=true;state.isLoading=false;state.errors=0;refresh();}
+  if(state.wantPlay&&d>0&&t>=d-1&&!state.advancing){state.advancing=true;loadTrack(state.current+1,true);}
+},500);
 function handleMenu(){
   if(state.view==='player'){state.view='coverflow';state.sel=state.current;statusLeft.innerText='Cover Flow';}
   else{state.view='player';updateStatusText();}
@@ -339,7 +351,7 @@ function handleCenter(){
 }
 function step(d){
   if(state.view==='coverflow'){state.sel=(state.sel+d+state.tracks.length)%state.tracks.length;updateCoverflow();}
-  else loadTrack(state.current+d,state.isPlaying);
+  else loadTrack(state.current+d,state.wantPlay);
 }
 function render(){
   const cf=state.view==='coverflow';
