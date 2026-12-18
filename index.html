@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:hidden}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-  background:#f0f0f0;font-family:var(--font)}
+  background:radial-gradient(ellipse 80% 70% at 50% 42%,#f7f7f7 0%,#ececec 55%,#d9d9d9 100%) fixed;font-family:var(--font)}
 main{flex:1;width:100%;display:flex;justify-content:center;align-items:center;padding:16px 0}
 footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;
   font-size:13px;line-height:1.4;color:#555}
@@ -29,7 +29,10 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 #device{position:relative;z-index:1;transform:translateX(-9%);width:min(620px,82vw,calc((100dvh - 110px) * .99));aspect-ratio:620/612;container-type:inline-size;user-select:none;-webkit-user-select:none}
 #ipod{position:absolute;z-index:1;top:0;left:0;width:100%;aspect-ratio:620/290;border-radius:6.2cqw;
   background:linear-gradient(160deg,var(--body-1) 0%,var(--body-2) 55%,var(--body-3) 100%);
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.25)}
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.45),inset 0 -4px 8px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.18),0 12px 22px -4px rgba(0,0,0,.28),0 34px 50px -18px rgba(0,0,0,.35)}
+/* sombra de contato embaixo do iPod */
+#device::before{content:"";position:absolute;z-index:0;left:6cqw;width:88cqw;top:41cqw;height:9cqw;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.32) 0%,rgba(0,0,0,.12) 45%,transparent 72%);filter:blur(1.6cqw);pointer-events:none}
 #ipod::after{content:"";position:absolute;top:4%;left:4%;width:92%;height:38%;border-radius:30px 30px 60% 60%/30px 30px 30% 30%;
   background:linear-gradient(to bottom,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none;z-index:1}
 
@@ -101,10 +104,22 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
   background:radial-gradient(circle at 40% 30%,var(--gold-1) 0%,var(--gold-2) 55%,var(--gold-3) 100%);
   box-shadow:inset 0 1px 2px rgba(255,255,255,.8),inset 0 -2px 4px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.3)}
 .btn:active{opacity:.7}
+#btn-center{transition:transform .12s ease}
+#btn-center:active{transform:scale(.93);opacity:1}
+#btn-center .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transition:opacity .25s ease,transform .4s cubic-bezier(.34,1.56,.64,1)}
+#btn-center .ic svg{width:30%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#btn-center .ic-play svg{margin-left:7%}
+#btn-center .ic-pause{opacity:0;transform:scale(.3) rotate(-90deg)}
+#btn-center.playing .ic-play{opacity:0;transform:scale(.3) rotate(90deg)}
+#btn-center.playing .ic-pause{opacity:1;transform:none}
+#btn-center.playing::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:2px solid rgba(179,32,42,.5);
+  animation:ring 1.8s ease-out infinite;pointer-events:none}
+@keyframes ring{from{transform:scale(.92);opacity:.9}to{transform:scale(1.3);opacity:0}}
 #btn-prev svg,#btn-next svg{width:36%}#btn-bottom svg{width:46%!important}
 
 /* Cordinha de celular (coordenadas do design: iPod 620x290) */
-#strap{position:absolute;left:0;top:0;width:960px;height:720px;transform-origin:0 0;pointer-events:none;z-index:0}
+#strap{position:absolute;left:0;top:0;width:960px;height:720px;transform-origin:0 0;pointer-events:none;z-index:0;filter:drop-shadow(0 5px 4px rgba(0,0,0,.22))}
 #strap svg.cord{position:absolute;left:0;top:0}
 .bd{position:absolute;display:flex;align-items:center;justify-content:center}
 .pony{width:10px;height:13px;border-radius:42%/36%;box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(0,0,0,.25),0 1.5px 2px rgba(0,0,0,.35)}
@@ -118,7 +133,7 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 .glass.b2{animation-delay:.9s}
 .charm svg{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.35))}
 @keyframes glow{0%,100%{opacity:1}50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.glass,.flake,.bar{animation:none}}
+@media (prefers-reduced-motion:reduce){.glass,.flake,.bar,#btn-center.playing::after{animation:none}#btn-center .ic{transition:none}}
 
 @media (max-width:420px){footer{font-size:12px}}
 </style>
@@ -146,7 +161,7 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
       <div class="btn" id="btn-prev" title="Anterior"><svg viewBox="0 0 20 12" aria-hidden="true"><rect width="2" height="12" fill="#b3202a"/><path d="M11 0 2 6l9 6zm9 0-9 6 9 6z" fill="#b3202a"/></svg></div>
       <div class="btn" id="btn-next" title="Próxima"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="m0 0 9 6-9 6zm9 0 9 6-9 6z" fill="#b3202a"/><rect x="18" width="2" height="12" fill="#b3202a"/></svg></div>
       <div class="btn" id="btn-bottom" title="Play/Pause"><svg viewBox="0 0 26 12" aria-hidden="true" style="width:13%"><path d="m0 0 10 6-10 6z" fill="#b3202a"/><rect x="15" width="3.5" height="12" fill="#b3202a"/><rect x="21.5" width="3.5" height="12" fill="#b3202a"/></svg></div>
-      <div class="btn" id="btn-center" title="Selecionar/Play"><svg viewBox="0 0 10 12" aria-hidden="true" style="width:30%;margin-left:7%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))"><path d="M0 0 10 6 0 12z" fill="#fff"/></svg></div>
+      <div class="btn" id="btn-center" title="Play/Pause"><span class="ic ic-play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z" fill="#fff"/></svg></span><span class="ic ic-pause"><svg viewBox="0 0 10 12" aria-hidden="true"><rect x="0.5" width="3.3" height="12" rx=".8" fill="#fff"/><rect x="6.2" width="3.3" height="12" rx=".8" fill="#fff"/></svg></span></div>
     </div>
   </div>
 
@@ -154,7 +169,7 @@ footer{position:relative;z-index:1;width:100%;padding:14px 16px calc(14px + env(
 </div>
 </main>
 
-<footer>Tocando do YouTube Music. Design e Código pelo Claude.</footer>
+<footer>Tocando do YouTube e YouTube Music 🎄 Design e Código: Claude</footer>
 
 <script>
 /* ---------- Decoração (leve: gerada uma vez) ---------- */
@@ -226,8 +241,8 @@ const PLAYLIST=[
   {id:'9w342GqnVWo', title:'Então É Metal',            artist:'Detonator',     album:'Natal Metalino',          cover:APPLE+'Music122/v4/96/3e/6f/963e6f82-34ef-7f90-f213-a4f1b140b36e/198015030881.jpg/600x600bb.jpg'},
   {id:'A-0ZmlHTH-w', title:"Don't Shoot Me Santa",    artist:'The Killers',   album:"Don't Waste Your Wishes", cover:WIKI+'b/b2/Don%27tWasteYourWishes.jpg'},
   {id:'mN3rDTAdM2o', title:'Christmas Tree Farm',      artist:'Taylor Swift',  album:'Christmas Tree Farm',     cover:WIKI+'e/e6/Taylor_Swift_-_Christmas_Tree_Farm.png'},
-  {id:'L6GUtoFQk40', title:'I Love Christmas',         artist:'Tegan and Sara',album:'I Love Christmas',        cover:APPLE+'Music211/v4/94/95/30/949530b1-a57b-253f-6168-ffffb31612fd/823375551348_Cover.jpg/600x600bb.jpg'},
   {id:'cYF0qU5WSew', title:'Mushaboom',                artist:'Feist',         album:'Let It Die',              cover:WIKI+'b/ba/Feist_Let_It_Die_UK.jpg'},
+  {id:'L6GUtoFQk40', title:'I Love Christmas',         artist:'Tegan and Sara',album:'I Love Christmas',        cover:APPLE+'Music211/v4/94/95/30/949530b1-a57b-253f-6168-ffffb31612fd/823375551348_Cover.jpg/600x600bb.jpg'},
   {id:'4SBhPYhI-XA', title:'So Much Wine',             artist:'Phoebe Bridgers',album:'So Much Wine',           cover:APPLE+'Music122/v4/dd/1c/b8/dd1cb88f-f117-d707-b11f-fabe5acc39e4/36890.jpg/600x600bb.jpg'},
   {id:'0h5MQIxutNU', title:'Glory of the Snow',        artist:'Clairo',        album:'Charm',                   cover:WIKI+'d/dc/Clairo_-_Charm.png'},
   {id:'ltIozO0pBms', title:'Blood Bank',               artist:'Bon Iver',      album:'Blood Bank',              cover:WIKI+'a/a5/BloodBank.png'},
@@ -274,7 +289,9 @@ function showTrackInfo(){
 }
 function updateStatusText(){if(state.view!=='player')return;statusLeft.innerText=state.isLoading?'Loading...':state.isPlaying?'Now Playing':'Paused'}
 function updateWave(){document.querySelector('.wave-container').classList.toggle('paused',!(state.isPlaying&&!state.isLoading))}
-function updatePlayIcon(){playIndicator.style.display=(state.isPlaying&&!state.isLoading)?'block':'none'}
+function updatePlayIcon(){playIndicator.style.display=(state.isPlaying&&!state.isLoading)?'block':'none';
+  // Como nos apps de música: mostra pause enquanto a música toca (ou está carregando para tocar)
+  document.getElementById('btn-center').classList.toggle('playing',!!state.wantPlay);}
 function refresh(){updateStatusText();updateWave();updatePlayIcon();}
 
 // API oficial do YouTube (IFrame Player)
